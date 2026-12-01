@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mansoorabad HT line loss</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#edf3ef;color:#183832;font:16px/1.5 system-ui}header{background:#143c36;color:white;padding:28px max(20px,calc((100% - 920px)/2));min-width:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:4px 0}header p{margin:8px 0}main{max-width:960px;margin:auto;padding:16px}section{border:1px solid #c9dbd1;border-radius:12px;background:#fff;padding:18px;margin-bottom:14px}h2{font-size:21px;margin:0 0 8px}label{display:inline-grid;gap:4px;margin:4px 13px 6px 0;font-weight:600}input,select{font:inherit;padding:7px;border:1px solid #819d91;border-radius:5px}input{width:100px}select{max-width:100%}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px;border-bottom:1px solid #d9e4df}th{background:#e4f0e8}p{margin:7px 0}.muted{color:#476059}summary{cursor:pointer;font-weight:600}.error{color:#a32819}a{color:#205a4c}</style>
+<header><p>JULY · Mansoorabad 043118</p><h1>HT line loss</h1><p>Existing formula and installed capacitor / Purana aur naya hisaab</p></header>
+<main><section><h2>Inputs / Meter ki reading</h2>
+<label>CurrentLoad (A)<input id="amps" type="number" value="260" min="1"></label>
+<label>BusVoltage (kV)<input id="kv" type="number" value="11" min="1" step=".1"></label>
+<label>PowerFactor (lagging)<input id="pf" type="number" value=".90" min=".01" max="1" step=".01"></label>
+<label>LoadFactor<input id="lf" type="number" value=".60" min="0" max="1" step=".01"></label>
+<details><summary>Installed banks / Lage hue bank</summary><label>Pole 180072 (kVAR)<input id="c72" type="number" value="300" min="0"></label><label>Pole 180038 (kVAR)<input id="c38" type="number" value="0" min="0"></label><p>Enter bank ratings that were ON at the meter reading. / Reading ke waqt jo bank chalta tha, us ka size dalein.</p></details><p id="error" class="error" role="alert"></p></section>
+<section><h2>Feeder results / Poore feeder ka hisaab</h2><div id="results"></div><p class="muted">Existing formula and capacitor calculation use the same meter reading. Both show the recorded snapshot at zero growth. / Dono mein meter ki aik hi reading hai.</p></section>
+<section><h2>Section to section / Aik taar ka hisaab</h2><label>SectionID<select id="pick"></select></label><div id="section"></div><p class="muted">CummVD adds Voltage Drop Percent from the grid to this pole. / Grid se pole tak ka jama.</p></section>
+<section><h2>Proposed location / Tajweez karda pole</h2><p id="pole"></p><p class="muted">The pole with the greatest estimated initial reduction in total line loss is shown. The calculation uses each wire’s resistance, length and kVAR along the grid-to-pole path. The next study can test a bank size and check voltage and loading at peak and light load. / Pehle pole chunain. Size baad mein azmayein.</p></section>
+<p><a href="map-demo/dist/index.html">Open the detailed feeder map</a></p>
+</main>
+<script>
+const survey = {"source":"180000","edges":[{"id":"HT_18_10_1","a":"180000","b":"180001","length":0.042,"down":8025,"r":0.14,"x":0.232,"rating":535},{"id":"HT_18_194_1","a":"180001","b":"180002","length":0.032,"down":8025,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_2","a":"180002","b":"180003","length":0.028,"down":8025,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_3","a":"180003","b":"180008","length":0.103,"down":8025,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_4","a":"180008","b":"180009","length":0.028,"down":8025,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_5","a":"180009","b":"180010","length":0.056,"down":7825,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_6","a":"180010","b":"180011","length":0.036,"down":200,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_9","a":"180010","b":"180016","length":0.009,"down":7525,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_1_4","a":"180010","b":"180015","length":0.066,"down":100,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_10","a":"180016","b":"180019","length":0.11,"down":7525,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_7","a":"180011","b":"180012","length":0.035,"down":200,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_8","a":"180012","b":"30368","length":0.058,"down":0,"r":0.123,"x":0.317,"rating":660},{"id":"HT_18_10_11","a":"180019","b":"180022","length":0.111,"down":7325,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_1_5","a":"180022","b":"180025","length":0.132,"down":7125,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_12","a":"180025","b":"180028","length":0.129,"down":6925,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_13","a":"180028","b":"180029","length":0.051,"down":6700,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_14","a":"180029","b":"180030","length":0.015,"down":200,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_15","a":"180029","b":"180031","length":0.045,"down":6500,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_194_2","a":"180031","b":"180033","length":0.057,"down":6400,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_55","a":"180033","b":"180110","length":0.031,"down":600,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_16","a":"180033","b":"180034","length":0.006,"down":5800,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_17","a":"180034","b":"180037","length":0.1,"down":5000,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_1_2","a":"180110","b":"180111","length":0.031,"down":400,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_56","a":"180034","b":"180126","length":0.03,"down":800,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_57","a":"180126","b":"180127","length":0.041,"down":600,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_194_3","a":"180111","b":"180113","length":0.062,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_18","a":"180037","b":"180038","length":0.032,"down":5000,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_19","a":"180038","b":"180039","length":0.038,"down":5000,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_58","a":"180127","b":"180128","length":0.032,"down":400,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_59","a":"180128","b":"180129","length":0.036,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_60","a":"180039","b":"180116","length":0.105,"down":200,"r":0.887,"x":0.271,"rating":141},{"id":"HT_18_10_20","a":"180039","b":"180041","length":0.066,"down":4600,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_21","a":"180041","b":"180042","length":0.038,"down":4400,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_61","a":"180041","b":"180118","length":0.071,"down":0,"r":0.887,"x":0.271,"rating":141},{"id":"HT_18_10_22","a":"180042","b":"180043","length":0.034,"down":4400,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_23","a":"180043","b":"180044","length":0.039,"down":4200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_24","a":"180044","b":"180046","length":0.091,"down":4000,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_25","a":"180046","b":"180049","length":0.135,"down":3800,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_26","a":"180049","b":"180051","length":0.066,"down":3600,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_27","a":"180051","b":"180053","length":0.082,"down":3400,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_28","a":"180053","b":"180055","length":0.046,"down":2800,"r":0.336,"x":0.378,"rating":307},{"id":"HT_18_10_29","a":"180055","b":"180056","length":0.041,"down":2800,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_30","a":"180056","b":"180057","length":0.014,"down":1000,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_35","a":"180056","b":"180072","length":0.032,"down":1800,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_36","a":"180072","b":"180073","length":0.035,"down":1775,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_31","a":"180057","b":"180058","length":0.021,"down":300,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_1_3","a":"180057","b":"180063","length":0.033,"down":700,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_32","a":"180058","b":"180059","length":0.028,"down":300,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_37","a":"180073","b":"180075","length":0.068,"down":1575,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_1_1","a":"180063","b":"180064","length":0.034,"down":400,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_34","a":"180063","b":"180071","length":0.06,"down":100,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_51","a":"180063","b":"180069","length":0.067,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_52","a":"180075","b":"180105","length":0.133,"down":500,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_49","a":"180064","b":"180065","length":0.04,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_38","a":"180075","b":"180076","length":0.035,"down":875,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_50","a":"180064","b":"180067","length":0.048,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_33","a":"180059","b":"180062","length":0.087,"down":100,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_40","a":"180076","b":"180081","length":0.17,"down":850,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_39","a":"180076","b":"180077","length":0.003,"down":25,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_53","a":"180105","b":"180106","length":0.03,"down":400,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_54","a":"180106","b":"180109","length":0.078,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_41","a":"180081","b":"180084","length":0.109,"down":850,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_42","a":"180084","b":"180085","length":0.061,"down":25,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_43","a":"180084","b":"180088","length":0.081,"down":625,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_44","a":"180088","b":"180090","length":0.046,"down":225,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_48","a":"180088","b":"180101","length":0.125,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_45","a":"180090","b":"180092","length":0.084,"down":225,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_46","a":"180092","b":"180094","length":0.04,"down":200,"r":0.659,"x":0.404,"rating":202},{"id":"HT_18_10_47","a":"180094","b":"180096","length":0.067,"down":200,"r":0.659,"x":0.404,"rating":202}],"inferred":["180001","180002","180003"]};
+const $ = id => document.getElementById(id);
+const bankPoles = ['180072','180038'];
+const parent = new Map(survey.edges.map(edge => [edge.b,edge]));
+const children = new Map();
+for(const edge of survey.edges){
+  if(!children.has(edge.a)) children.set(edge.a,[]);
+  children.get(edge.a).push(edge);
+}
+const order = [];
+const queue = [survey.source];
+for(let i=0;i<queue.length;i++){
+  for(const edge of children.get(queue[i]) || []){
+    order.push(edge);
+    queue.push(edge.b);
+  }
+}
+const total = Math.max(...order.map(edge=>edge.down));
+function solve(amps, voltage, pf, ratings){
+  const banks = new Map();
+  let installed = 0;
+  for(const [index, pole] of bankPoles.entries()){
+    const kvar = ratings[index];
+    installed += kvar;
+    let node = pole;
+    while(parent.has(node)){
+      banks.set(node,(banks.get(node)||0)+kvar);
+      node=parent.get(node).a;
+    }
+  }
+  const demand = Math.sqrt(3)*amps*voltage;
+  const factor = demand/total;
+  const rows = new Map(), drop = new Map(), rank = new Map();
+  let loss = 0, maxDrop = 0;
+  for(const edge of order){
+    const kVA = factor*edge.down;
+    const kW = kVA*pf;
+    const kvar = kVA*Math.sqrt(1-pf**2) + edge.down/total*installed - (banks.get(edge.b)||0);
+    const current = Math.hypot(kW,kvar)/(Math.sqrt(3)*voltage);
+    const sectionLoss = 3*current**2*edge.r*edge.length/1000;
+    const vd = (kW*edge.r+kvar*edge.x)*edge.length/(10*voltage**2);
+    const cumm = (drop.get(edge.a)||0)+vd;
+    const score = (rank.get(edge.a)||0)+edge.r*edge.length*kvar;
+    rows.set(edge.id,{current,sectionLoss,loading:100*current/edge.rating,vd,cumm});
+    drop.set(edge.b,cumm);
+    rank.set(edge.b,score);
+    loss += sectionLoss;
+    maxDrop = Math.max(maxDrop,cumm);
+  }
+  return {demand,factor,rows,rank,loss,maxDrop};
+}
+function showTable(container, rows){
+  const table=document.createElement('table');
+  const header=table.createTHead().insertRow();
+  for(const name of ['Result','Existing','With capacitor']){
+    const cell=document.createElement('th');cell.scope='col';cell.textContent=name;header.append(cell);
+  }
+  const body=table.createTBody();
+  for(const row of rows){
+    const line=body.insertRow();
+    for(const value of row) line.insertCell().textContent=value;
+  }
+  $(container).replaceChildren(table);
+}
+const format=(value,digits=2)=>value.toLocaleString('en',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+function render(){
+  const fields=['amps','kv','pf','lf','c72','c38'];
+  const values=fields.map(id=>$(id).valueAsNumber);
+  const [amps,voltage,pf,lf,c72,c38]=values;
+  if(!values.every(Number.isFinite)||amps<=0||voltage<=0||pf<=0||pf>1||lf<0||lf>1||c72<0||c38<0){
+    $('error').textContent='Check all meter and capacitor inputs.';
+    for(const id of ['results','section','pole']) $(id).replaceChildren();
+    return;
+  }
+  $('error').textContent='';
+  const old=solve(amps,voltage,pf,[0,0]), updated=solve(amps,voltage,pf,[c72,c38]);
+  const annual=old.demand*pf*lf*8760;
+  showTable('results',[
+    ['Total Feeder Demand (kVA)',format(old.demand),format(updated.demand)],
+    ['Demand Factor',format(old.factor,4),format(updated.factor,4)],
+    ['LL (kW)',format(old.loss,3),format(updated.loss,3)],
+    ['Max CummVD (%)',format(old.maxDrop,3),format(updated.maxDrop,3)],
+    ['Total Annual Energy (kWh)',format(annual,0),format(annual,0)]
+  ]);
+  const a=old.rows.get($('pick').value),b=updated.rows.get($('pick').value);
+  showTable('section',[
+    ['SectionCurrent (A)',format(a.current),format(b.current)],
+    ['PercentLoading (%)',format(a.loading),format(b.loading)],
+    ['VoltDropPercent (%)',format(a.vd,4),format(b.vd,4)],
+    ['CummVD (%)',format(a.cumm,4),format(b.cumm,4)],
+    ['LossKW',format(a.sectionLoss,4),format(b.sectionLoss,4)]
+  ]);
+  let best;
+  const existing=new Set(bankPoles.filter((_,i)=>[c72,c38][i]>0));
+  for(const edge of order){
+    const score=updated.rank.get(edge.b);
+    if(!existing.has(edge.b)&&!survey.inferred.includes(edge.b)&&score>0&&(!best||score>best.score)){
+      best={edge,score};
+    }
+  }
+  $('pole').textContent=best?'Start the study at pole '+best.edge.b+' · '+best.edge.id:'No pole has a positive estimated reduction for this reading.';
+}
+$('pick').append(...order.map(edge=>new Option(edge.id+' · '+edge.a+' → '+edge.b,edge.id)));
+document.querySelector('main').addEventListener('input',render);
+render();
+</script></html>
