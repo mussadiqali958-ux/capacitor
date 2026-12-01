@@ -5,6 +5,12 @@ electrical tree, screens capacitor locations and sizes, and exports before/after
 results. It reuses the balanced radial solver supplied inside `capacitor skills.zip`.
 The two original ZIP uploads remain unchanged.
 
+## Simple JULY demo
+
+Open [index.html](index.html) from a local checkout or download the file and open it in your browser. It shows the existing HT report calculation beside the same meter snapshot with installed banks accounted for. The two views use the published JULY network and start at 260 A, 11 kV, PF 0.90 and LF 0.60. Edit the recorded bank ratings under Installed banks. Set both to zero to check that the two views agree.
+
+The first calculation is still `Demand Factor × CummLoad`. The current and voltage-drop calculations reuse its kW and kVAR parts. The bank's influence is assigned using the surveyed path to its pole. The proposed location is a single pole chosen for the greatest estimated initial decrease in line loss. Choose a size and verify operation at peak and light load in a subsequent study. See [Formula notes](FORMULAS.md) for the other study models and [the detailed map](map-demo/README.md) for the map workflow.
+
 ## Run locally
 
 Install Python 3.11+ and then, from this folder:
